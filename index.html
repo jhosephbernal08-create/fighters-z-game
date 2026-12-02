@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fighters Z< — 4 Mundos / 40 Niveles</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="hud" aria-label="Información del juego">
+      <div class="hud-group">
+        <div class="hud-stat">
+          <span class="hud-label">PODER / PTS</span>
+          <span id="hud-score" class="hud-value">000000</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">ORBES KI</span>
+          <span id="hud-coins" class="hud-value">×00</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">VIDAS</span>
+          <span id="hud-lives" class="hud-value">×03</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="hud-stat">
+          <span class="hud-label">SALUD</span>
+          <div id="hud-hearts" class="hearts-row" aria-label="Puntos de salud"></div>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">ENERGÍA KI</span>
+          <div class="ki-bar-outer" title="Mantén clic izquierdo para Kamehameha">
+            <div id="hud-ki-fill" class="ki-bar-inner"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <div class="hud-stat">
+          <span class="hud-label">SAGA / NIVEL</span>
+          <span id="hud-world" class="hud-value">1-1 SAIYAJIN</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">ESFERAS</span>
+          <span id="hud-balls" class="hud-value balls-pill">★ 0/7</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-mute" class="pixel-btn icon-btn" type="button" title="Silenciar / Activar sonido (M)">🔊</button>
+          <button id="btn-pause" class="pixel-btn icon-btn" type="button" title="Pausa (P / Esc)">⏸</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="512" height="288" tabindex="0"></canvas>
+
+      <!-- Pantalla de Título -->
+      <section id="screen-title" class="overlay-screen active" aria-label="Menú principal">
+        <div class="panel title-panel">
+          <div class="badge-retro">EDICIÓN ANIME PIXEL · 40 NIVELES</div>
+          <h1 class="game-title">
+            <span class="title-db">FIGHTERS Z. </span>
+            <span class="title-sub">LEYENDAS</span>
+          </h1>
+          <p class="subtitle">
+            4 sagas completas de 10 niveles cada una: Raditz y Vegeta, Freezer en todas sus formas, Androides 17 y 18 + Cell, y Dabura, Majin Vegeta y Majin Buu (5 fases).
+          </p>
+
+          <div class="controls-card">
+            <div class="control-item"><kbd>←</kbd> <kbd>→</kbd> <span>Desplazarse</span></div>
+            <div class="control-item"><kbd>↑</kbd> <span>Saltar (mantén para mayor altura)</span></div>
+            <div class="control-item"><kbd>↓</kbd> <span>Agacharse / Bajar plataformas</span></div>
+            <div class="control-item"><kbd>Clic Izq.</kbd> <span>Báculo Sagrado + Onda de Ki</span></div>
+            <div class="control-item"><kbd>Mantener Clic</kbd> <span>Cargar Kamehameha</span></div>
+          </div>
+
+          <div class="menu-buttons">
+            <button id="btn-play" class="pixel-btn primary-btn" type="button">▶ INICIAR SAGA</button>
+            <button id="btn-worlds" class="pixel-btn secondary-btn" type="button">🗺 4 MUNDOS · 40 NIVELES</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Selector de 4 Mundos x 10 Niveles -->
+      <section id="screen-worlds" class="overlay-screen" aria-label="Selección de mundos y niveles">
+        <div class="panel worlds-panel">
+          <h2 class="panel-title">SELECCIONA SAGA Y NIVEL (40 FASES)</h2>
+          <p class="panel-desc">Cada mundo tiene 10 niveles: jefe intermedio en el nivel 5 (⚔) y jefe definitivo multifase en el nivel 10 (👑).</p>
+          <div id="worlds-grid" class="worlds-grid"></div>
+          <div class="menu-buttons">
+            <button id="btn-worlds-back" class="pixel-btn secondary-btn" type="button">← VOLVER</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pausa -->
+      <section id="screen-pause" class="overlay-screen" aria-label="Juego en pausa">
+        <div class="panel compact-panel">
+          <h2 class="panel-title">PAUSA</h2>
+          <p class="panel-desc">Concentra tu Ki antes de reanudar el combate.</p>
+          <div class="menu-buttons vertical">
+            <button id="btn-resume" class="pixel-btn primary-btn" type="button">▶ CONTINUAR</button>
+            <button id="btn-restart-level" class="pixel-btn secondary-btn" type="button">↺ REINICIAR NIVEL</button>
+            <button id="btn-to-worlds" class="pixel-btn secondary-btn" type="button">🗺 MUNDOS Y NIVELES</button>
+            <button id="btn-to-title" class="pixel-btn danger-btn" type="button">🏠 MENÚ PRINCIPAL</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transición / Resultado -->
+      <section id="screen-result" class="overlay-screen" aria-label="Resultado del nivel">
+        <div class="panel compact-panel">
+          <div id="result-badge" class="badge-retro">¡NIVEL COMPLETADO!</div>
+          <h2 id="result-title" class="panel-title">FASE SUPERADA</h2>
+          <p id="result-desc" class="panel-desc"></p>
+          <div id="result-stats" class="result-stats"></div>
+          <div id="result-buttons" class="menu-buttons"></div>
+        </div>
+      </section>
+
+      <!-- Banner rápido estilo anime -->
+      <div id="stage-banner" class="stage-banner" aria-live="polite"></div>
+    </main>
+
+    <footer class="footer-bar">
+      <span><strong>Controles:</strong> Flechas (<kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd>) mover y saltar · <strong>Clic izquierdo:</strong> Báculo + Ki / mantener para <strong>Kamehameha</strong> · <kbd>P</kbd> pausa · <kbd>M</kbd> audio</span>
+    </footer>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
